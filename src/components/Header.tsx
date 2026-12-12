@@ -26,20 +26,11 @@ export function Header() {
       style={{ borderColor: "var(--border)" }}
     >
       <div className="mx-auto max-w-[960px] px-5 md:px-8 h-[56px] flex items-center justify-between">
-        <div className="flex items-center gap-3 shrink-0">
-          <Link href="/" onClick={closeMobile} className="flex items-center gap-2">
-            <img src="/images/fairmed_FM_clean_white.png" alt="" className="logo-light h-[24px] w-auto" />
-            <img src="/images/fairmed_FM_clean.png" alt="" className="logo-dark h-[24px] w-auto" />
-            <span className="text-[14px] font-semibold tracking-tight">{SITE.title}</span>
-          </Link>
-          <a href={SITE.doiUrl} target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.21543769" className="shrink-0 hidden sm:inline-flex">
-            <img
-              src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21543769-blue"
-              alt="DOI: 10.5281/zenodo.21543769"
-              className="h-[20px] w-auto"
-            />
-          </a>
-        </div>
+        <Link href="/" onClick={closeMobile} className="flex items-center gap-2 shrink-0">
+          <img src="/images/fairmed_FM_clean_white.png" alt="" className="logo-light h-[24px] w-auto" />
+          <img src="/images/fairmed_FM_clean.png" alt="" className="logo-dark h-[24px] w-auto" />
+          <span className="text-[14px] font-semibold tracking-tight">{SITE.title}</span>
+        </Link>
 
         <nav className="hidden md:flex items-center gap-5">
           {NAV.map((item) => (

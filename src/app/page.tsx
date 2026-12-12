@@ -61,14 +61,9 @@ export default function HomePage() {
           href="https://doi.org/10.5281/zenodo.21543769"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2"
-          aria-label="DOI 10.5281/zenodo.21543769"
+          className="link-accent inline-flex items-center gap-1"
         >
-          <img
-            src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21543769-blue"
-            alt="DOI: 10.5281/zenodo.21543769"
-            className="h-[20px] w-auto"
-          />
+          DOI 10.5281/zenodo.21543769 <ArrowUpRight size={13} />
         </a>
         <a
           href="https://github.com/FairMedAI/fairderm-audit"
