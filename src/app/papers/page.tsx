@@ -12,7 +12,7 @@ export default function PapersPage() {
         Papers
       </h1>
       <p className="text-[14px] mb-12 text-muted">
-        2 working papers, 1 live
+        2 working papers, 1 under peer review
       </p>
 
       {/* WP1 */}

@@ -5,7 +5,7 @@ export const SITE = {
   doi: "10.5281/zenodo.21543769",
   doiUrl: "https://doi.org/10.5281/zenodo.21543769",
   zenodoUrl: "https://doi.org/10.5281/zenodo.21543769",
-  githubUrl: "https://github.com/FairMedAI",
+  githubUrl: "https://github.com/FairMedAI/fairderm-audit",
   linkedinUrl: "https://www.linkedin.com/company/fairmedai",
   zenodoCommunityUrl: "https://zenodo.org/communities/fairmedai",
   personalGithubUrl: "https://github.com/ShanmukaGottimukkala",
@@ -28,46 +28,61 @@ export const NAV = [
 ] as const;
 
 export const BIBTEX = `@misc{fairmed2026fairderm,
-  title        = {FairDerm-Audit: Leakage-Aware Evaluation of Synthetic Augmentation for Skin-Tone Fairness},
-  author       = {FairMed AI},
+  title        = {FairDerm: Evaluating the Limits of Photometric Augmentation for Skin-Tone Fairness in Melanoma Detection},
+  author       = {Gottimukkala, Shanmuka and Gandhi, Vaibhav C.},
   year         = {2026},
   publisher    = {Zenodo},
-  note         = {Rev 2, 2026-10-12, 5-seed primary, no external validation, negative result},
+  note         = {Under peer review, Intelligence-Based Medicine (Elsevier), IBMED-S-26-01479. Preprint},
   doi          = {10.5281/zenodo.21543769},
   url          = {https://doi.org/10.5281/zenodo.21543769},
   howpublished = {\\url{https://doi.org/10.5281/zenodo.21543769}}
 }`;
 
 export const METRICS_JSON = {
-  seed: 42,
+  study: "Negative-result methodology audit (not an AI improvement)",
   split: "60/20/20 stratified label x skin_tone",
   n_total: 656,
-  n_test: 132,
-  leakage_check: "SHA256 cross-split dupes=0",
+  n_train_val_test: [393, 131, 132],
+  test_groups: "42 Light / 48 Medium / 42 Dark (10 melanomas per reported subgroup)",
+  leakage_check: "Per-image SHA256 + perceptual provenance; zero overlap with 132 test images",
   synthetic: {
-    n: 290,
-    source: "29 train-split dark melanomas",
-    check: "SHA256 zero overlap with 132 test images",
+    n_malignant_only: 290,
+    source: "29 training-split Dark melanomas (photometric transforms)",
+    symmetric_arm_adds: "101 Dark benign images (391 generated images total in symmetric composition)",
+    median_similarity: 0.9985,
   },
-  results: [
-    { method: "baseline_imagenet", auc_dark: 0.5875, auc_light: 0.7188, gap: -0.1313 },
-    { method: "finetuned_derm", auc_dark: 0.5469, auc_light: 0.7563, gap: -0.2094 },
-    { method: "finetuned+synthetic_dark_mel", auc_dark: 0.4813, auc_light: 0.7719, gap: -0.2906, delta_auc_dark: -0.0663 },
+  primary_multi_seed: {
+    seeds: [42, 43, 44, 45, 46],
+    dark_auroc_baseline_mean_sd: [0.575, 0.145],
+    dark_auroc_augmented_mean_sd: [0.604, 0.152],
+    delta_dark_auroc: 0.028,
+    delta_ci_95: [-0.001, 0.058],
+    significant: false,
+    light_dark_gap_change: "unchanged",
+  },
+  seed_42_reference_only: {
+    note: "One draw from a high-variance distribution; not headline",
+    dark_auroc_baseline: 0.547,
+    dark_auroc_augmented: 0.481,
+    delta_dark_auroc: -0.066,
+    p: 0.962,
+  },
+  composition_arms_seed42: [
+    { arm: "static", pos_weight: 2.8529, dark_auroc: 0.484, gap_light_minus_dark: -0.222 },
+    { arm: "recomputed", pos_weight: 0.7423, dark_auroc: 0.478, gap_light_minus_dark: -0.222 },
+    { arm: "symmetric (+101 dark benigns)", pos_weight: 1.0, dark_auroc: 0.55, gap_light_minus_dark: -0.141 },
   ],
-  paired_dark_delta: { delta: -0.0663, ci_95: [-0.1508, 0.0080], p: 0.9620 },
-  bootstrap: { n: 1000, ci: "95% BCa" },
-  test_groups: "42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup",
   caveat:
-    "Baseline checkpoint is partial (best validation epoch 5); a full 15-epoch run is pending. Bootstrap CIs are wide - results are directional, not definitive.",
+    "DDI-only (n=656), no external validation. Dark test subgroup has 10 melanomas (SD ~0.15). Results are directional and dominated by variability.",
 } as const;
 
 export const HOME = {
   subtitle: "Leakage-aware, stratified evaluation of medical imaging AI. Starting with dermatology.",
-  intro: "Medical imaging AI models degrade across subgroups. Most evaluations hide this by conflating algorithmic bias with dataset leakage. We audit openly: every image SHA256-hashed, every split published [60/20/20 seed 42], every metric reported with subgroup breakdowns. Starting with dermatology [skin-tone], expanding to radiology, ophthalmology, pathology.",
+  intro: "Medical imaging AI models degrade across subgroups. Many evaluations hide this by conflating algorithmic bias with dataset leakage. We audit openly: every image SHA256-hashed, every split published (60/20/20, seed 42), and every metric reported with subgroup breakdowns. Starting with dermatology (skin tone), expanding to radiology, ophthalmology, and pathology.",
   finding:
-    "DDI (656, 393/131/132, test 42 Light/10 mel, 48 Medium/8 mel, 42 Dark/10 mel) low power Dark n=10 SD~0.15 fragile. EfficientNet-B0 HAM10000 7,818 mel/nv. 290 synthetics train-only from 29 dark mel x10 photometric median sim 0.9985 no GAN/diffusion no FID no clinician. Confound 29->290 static pos_weight 2.8529 changes ratio 102/291->392/291 balanced 0.7423 ~3.8x over-weight. Arms static 0.484 matches 0.481, recomputed 0.7423->0.478, balanced 101 dark benign + w1.0->0.550 gap -0.222->-0.141. Primary 5-seed (42-46): Dark 0.575±0.145->0.604±0.152 delta +0.028 [-0.001,0.057] NS gap -0.081->-0.083 unchanged. Seed-42 ref: baseline 0.6622 Light 0.7188 Dark 0.5875 gap -0.1313 -> fine-tuned 0.6336 Light 0.7563 Dark 0.5469 gap -0.2094 -> synthetic 0.6395 Light 0.7719 Dark 0.4813 gap -0.2906 delta -0.0663 [-0.1508,0.0080] p=0.962 NS. Thresholds different Youden-J not comparable AUROC primary. No external validation DDI only. Negative result.",
+    "Negative-result methodology audit (not an AI improvement): simple photometric augmentation from 29 dark melanomas (290 images) does NOT close the skin-tone gap. DDI (n=656; 393/131/132; test 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup) is low power (Dark SD ~0.15). EfficientNet-B0 was pretrained on HAM10000 (7,818 mel/nv) and fine-tuned on DDI. Primary (5 seeds, 42-46): Dark AUROC 0.575±0.145 -> 0.604±0.152, delta +0.028 [-0.001, 0.058] NS; Light-Dark gap unchanged. Seed-42 is one high-variance draw (Dark 0.547 -> 0.481, delta -0.066, p=0.962), not the headline. Composition confound (2x2 arms): static (pos_weight 2.8529) 0.484 gap -0.222; recomputed (0.7423) 0.478 gap -0.222; symmetric (+101 dark benigns, weight 1.0) 0.550 gap -0.141. 290 near-duplicates (median sim 0.9985), no FID/clinician review. No external validation (DDI only). Negative result.",
   paperLink: "/papers/fairderm-audit",
-  paperTitle: "FairDerm-Audit: Leakage-Aware Evaluation of Synthetic Augmentation for Skin-Tone Fairness",
+  paperTitle: "FairDerm: Evaluating the Limits of Photometric Augmentation for Skin-Tone Fairness in Melanoma Detection",
 } as const;
 
 export const ROADMAP = [
@@ -84,90 +99,90 @@ export const WP1_BADGE = {
 
 export const PAPERS = {
   wp1: {
-    status: "Live",
-    date: "Oct 12 2026",
-    title: "FairDerm-Audit: Leakage-Aware Evaluation of Synthetic Augmentation for Skin-Tone Fairness",
+    status: "Under Peer Review",
+    date: "Dec 11 2026",
+    title: "FairDerm: Evaluating the Limits of Photometric Augmentation for Skin-Tone Fairness in Melanoma Detection",
     summary:
-      "We audit three training regimes on DDI (Diverse Dermatology Images, n=656; test n=132, 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup). Baseline Light AUROC 0.7188 vs. Dark 0.5875 (gap -0.1313). Fine-tuning changes these to 0.7563 vs. 0.5469 (gap -0.2094). Adding 290 synthetic dark-skin melanoma images generated from the 29 train-split dark melanomas (zero overlap verified via SHA256) changes them to 0.7719 vs. 0.4813 (gap -0.2906); the paired Dark AUROC delta is -0.0663 (95% CI [-0.1508, 0.0080], p = 0.9620).",
+      "Negative-result methodology audit (not an AI improvement). On DDI (n=656; test n=132, 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup), we test whether simple photometric augmentation from 29 training-split dark melanomas (290 images) closes the skin-tone gap. Primary (5 seeds, 42-46): Dark AUROC 0.575±0.145 -> 0.604±0.152, delta +0.028 [-0.001, 0.058] NS; Light-Dark gap unchanged. Seed-42 is one high-variance draw (delta -0.066, p=0.962), not the headline. A 2x2 composition/weighting arm analysis shows confounding, not an augmentation effect. No external validation.",
     results: [
-      { method: "Baseline", light: "0.7188", dark: "0.5875", gap: "-0.1313", delta: "--" },
-      { method: "Fine-tuned", light: "0.7563", dark: "0.5469", gap: "-0.2094", delta: "--" },
-      { method: "+ Synthetic dark mel.", light: "0.7719", dark: "0.4813", gap: "-0.2906", delta: "-0.0663" },
+      { method: "Primary 5-seed (42-46) baseline", light: "--", dark: "0.575 ± 0.145", gap: "unchanged", delta: "--" },
+      { method: "Primary 5-seed (42-46) + augmentation", light: "--", dark: "0.604 ± 0.152", gap: "unchanged", delta: "+0.028 [-0.001, 0.058] NS" },
+      { method: "Seed-42 reference (one draw)", light: "--", dark: "0.547 -> 0.481", gap: "high variance", delta: "-0.066 (p=0.962)" },
     ],
     detailLink: "/papers/fairderm-audit",
   },
   wp2: {
     status: "Coming Soon",
-    date: "Q1 2026",
+    date: "TBD",
     title: "FairDerm-Gen: Controlled Diffusion for Fitzpatrick-Conditioned Synthetic Dermatology",
     description:
-      "Diffusion vs Photometric: why brightness/contrast fails on melanin, how to condition on Fitzpatrick + disease label without memorization. Fixing train-only leakage in diffusion sampler. FID stratified, dermatologist review protocol in design.",
+      "Diffusion vs. photometric augmentation: why brightness/contrast fails on melanin, and how to condition on Fitzpatrick type + disease label without memorization. Fixing train-only leakage in the diffusion sampler. FID stratified; dermatologist review protocol in design.",
   },
 } as const;
 
 export const WP1_DETAIL = {
-  abstract: `FairDerm-Audit investigates skin-tone bias in melanoma detection and whether synthetic augmentation can close the gap. This update reflects our clean, leakage-free run. All 290 synthetic dark-skin melanoma images were generated exclusively from the 29 training-split dark melanomas; byte-level SHA256 verification confirms zero overlap with the 132 test images. Results (DDI test, n=132; 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup): baseline Light AUROC 0.7188 vs. Dark AUROC 0.5875 (gap -0.1313). Fine-tuning changes these to 0.7563 vs. 0.5469 (gap -0.2094). Adding synthetic dark melanomas changes them to 0.7719 vs. 0.4813 (gap -0.2906); the paired Dark AUROC delta is -0.0663 (95% CI [-0.1508, 0.0080], p = 0.9620). Takeaway: simple photometric augmentation cannot meaningfully close the skin-tone gap; the next step is richer generative models, such as GANs or diffusion models. Caveat: the baseline checkpoint is partial (best validation epoch 5); a full 15-epoch run is pending. Bootstrap CIs are wide -- results are directional, not definitive.`,
+  abstract: `Background: Dermatological deep learning models show performance disparities across skin tones, with diagnostic accuracy often degrading for darker presentations. Small clinical datasets make single-split fairness comparisons fragile. Methods: We present a leakage-audited methodology evaluation of malignant-versus-benign classification on the Diverse Dermatology Images (DDI) dataset with Fitzpatrick annotations. EfficientNet-B0 is pretrained on HAM10000 mel/nv images and fine-tuned on DDI, introducing dermoscopy-to-clinical shift. The pre-registered factorial audit spans five seeds and 28 pre-registered runs plus 3 post-hoc training-seed probes (31 runs total), crossing generated composition with class weighting. Generated images derive from 29 training-split Dark melanomas; symmetric cells add Dark benign images, so composition and quantity together add 391 images. Per-image SHA256 and perceptual provenance were checked, and DDI use and derived-image sharing follow the agreement summarized in the Declarations. Results: The composition contrast on Dark AUROC was 0.002 (t interval [-0.032, 0.036]), decision no clear effect. Weighting was exploratory and epoch-imbalanced, driven by seed 46: 0.029 ([-0.062, 0.119]); excluding that seed gave n = 4, -0.004 ([-0.021, 0.014]). Four identical runs gave a same-seed floor of 0.0000 with byte-identical checkpoints. Differences sit within seed-to-seed and training-seed variability rather than demonstrating a fairness effect. Conclusions: This negative-result audit shows that fairness comparisons on a 656-image dataset with about 10 Dark melanomas per test split are dominated by variability. Pre-registered contrasts, per-image provenance, and saved-result verification provide a template for auditing similar interventions.`,
   methods: [
-    { aspect: "Data", detail: "DDI (Diverse Dermatology Images, Daneshjou et al. 2022, Stanford). 656 biopsy-confirmed images, enriched for dark skin. Test n=132: 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup." },
-    { aspect: "Model", detail: "ResNet-50 ImageNet baseline, then full fine-tune with the same hyperparameters across regimes." },
-    { aspect: "Leakage check", detail: "SHA256 of decoded pixels, cross-split exact duplicate removal, manifest published. 290 synthetic images verified: zero overlap with the 132 test images." },
-    { aspect: "Split", detail: "Stratified 60/20/20 (393/131/132) by label x skin_tone, seed 42, CSV published." },
-    { aspect: "Threshold", detail: "Youden J on val, applied to test, per-group AUROC reported." },
-    { aspect: "Synthetic", detail: "290 dark-skin melanoma images generated exclusively from the 29 training-split dark melanomas, train-only, no test leakage." },
+    { aspect: "Data", detail: "DDI (Diverse Dermatology Images, Daneshjou et al. 2022, Stanford). 656 biopsy-confirmed images, enriched for dark skin. Split 60/20/20 stratified by label x skin tone (393/131/132). Test n=132: 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup." },
+    { aspect: "Model", detail: "EfficientNet-B0 (ImageNet-pretrained), partial freezing (features.6, features.7, classifier). Pretrained on HAM10000 (7,818 mel/nv dermoscopic images), fine-tuned on DDI clinical photographs (dermoscopy-to-clinical domain shift)." },
+    { aspect: "Leakage check", detail: "Per-image SHA256 and perceptual provenance. 290 synthetic images generated from 29 training-split Dark melanomas only; zero overlap with the 132 test images." },
+    { aspect: "Split", detail: "Stratified 60/20/20 (393/131/132) by label x skin_tone, seed 42, saved for reproducibility." },
+    { aspect: "Threshold", detail: "Youden J is re-derived per stage; per-stage sensitivity thresholds are not comparable. Per-group AUROC is the primary metric." },
+    { aspect: "Synthetic", detail: "290 photometric transforms of 29 training-split Dark melanomas (train-only). Symmetric composition adds 101 Dark benign transforms (391 generated images total). No GAN/diffusion, no FID, no clinician review." },
   ],
   tables: [
-    { id: "T1", title: "Dataset composition", summary: "DDI 656 biopsy-confirmed images, intentionally enriched for dark skin. Test n=132: 42 Light / 48 Medium / 42 Dark." },
-    { id: "T2", title: "Baseline AUROC", summary: "Light 0.7188, dark 0.5875, gap -0.1313" },
-    { id: "T3", title: "Fine-tuned AUROC", summary: "Light 0.7563, dark 0.5469, gap -0.2094" },
-    { id: "T4", title: "+ Synthetic dark mel.", summary: "Light 0.7719, dark 0.4813, gap -0.2906, paired dark delta -0.0663" },
-    { id: "T5", title: "Paired dark delta", summary: "-0.0663, 95% CI [-0.1508, 0.0080], p=0.9620, NS" },
-    { id: "T6", title: "Split", summary: "60/20/20 seed 42 -> 393/131/132; test 42 Light / 48 Medium / 42 Dark" },
-    { id: "T7", title: "Synthetic pipeline", summary: "290 images generated exclusively from 29 train-split dark melanomas" },
-    { id: "T8", title: "Leakage audit", summary: "0 exact cross-split dupes; synthetic zero overlap with test (SHA256)" },
-    { id: "T9", title: "Bootstrap", summary: "1000x BCa; CIs wide - results directional, not definitive" },
-    { id: "T10", title: "Caveat", summary: "Baseline checkpoint partial (best val epoch 5); full 15-epoch run pending" },
+    { id: "T1", title: "Dataset composition", summary: "DDI 656 images (393/131/132). Test: 42 Light / 48 Medium / 42 Dark, 10 melanomas per reported subgroup." },
+    { id: "T2", title: "Primary 5-seed result", summary: "Dark AUROC 0.575±0.145 -> 0.604±0.152, delta +0.028 [-0.001, 0.058] NS; Light-Dark gap unchanged." },
+    { id: "T3", title: "Seed-42 reference (one draw)", summary: "Dark 0.547 -> 0.481, delta -0.066, p=0.962. High-variance draw; not headline." },
+    { id: "T4", title: "Composition/weighting arms (2x2)", summary: "Static (2.8529) 0.484 gap -0.222; Recomputed (0.7423) 0.478 gap -0.222; Symmetric (+101 dark benigns, 1.0) 0.550 gap -0.141." },
+    { id: "T5", title: "Composition confound", summary: "29->290 + static pos_weight 2.8529 shifts ratio 102/291->392/291 (~3.8x overweighting; balanced 0.7423)." },
+    { id: "T6", title: "Split", summary: "60/20/20 stratified by label x skin_tone, seed 42 -> 393/131/132." },
+    { id: "T7", title: "Synthetic pipeline", summary: "290 photometric transforms from 29 training-split Dark melanomas; median similarity 0.9985; train-only." },
+    { id: "T8", title: "Leakage audit", summary: "Per-image SHA256 + perceptual provenance; 0 cross-split/test overlap." },
+    { id: "T9", title: "Variability / power", summary: "Dark test n=10 melanomas; per-seed SD ~0.15; seed-to-seed variability exceeds between-stage differences." },
+    { id: "T10", title: "Scope", summary: "DDI only (n=656). No external validation. Negative-result methodology audit." },
   ],
   limitations: [
     {
       severity: "High",
       title: "Low statistical power",
-      detail: "Dark arm is small (n=42, 10 melanomas; per-seed SD ~0.15, CI width ~0.40), making single-seed AUROC fragile; multi-seed evaluation is required.",
+      detail: "Dark test subgroup is small (n=42, 10 melanomas; per-seed SD ~0.15, CI width ~0.40), making single-seed AUROC fragile; multi-seed evaluation is required and is primary here.",
     },
     {
       severity: "High",
       title: "No external validation",
-      detail: "DDI only (n=656); no Fitzpatrick17k, no HAM test fold, no clinical cohort.",
+      detail: "DDI only (n=656). No Fitzpatrick17k, no HAM10000 test fold, no clinical multi-centre cohort. Generalizability is not demonstrated.",
     },
     {
       severity: "High",
       title: "Composition confound",
-      detail: "Replicating 29→290 dark melanomas plus static positive weight 2.8529 shifts the train ratio 102/291→392/291 (~3.8× overweighting, balanced 0.7423→ ratio). Arms: static 0.484 matches 0.481, recomputed 0.7423→0.478, balanced (101 dark benign, w=1.0)→0.550; gap -0.222→-0.141.",
+      detail: "Replicating 29->290 dark melanomas with static pos_weight 2.8529 shifts the train ratio 102/291->392/291 (~3.8x overweighting; balanced 0.7423). Arms: static 0.484 gap -0.222; recomputed (0.7423) 0.478 gap -0.222; symmetric (+101 dark benigns, weight 1.0) 0.550 gap -0.141. This reflects composition/weighting, not an augmentation effect.",
     },
     {
       severity: "High",
       title: "Limited synthetic diversity",
-      detail: "290 images are photometric transforms of 29 lesions with median similarity 0.9985 — no GAN/diffusion, no FID, no clinician review.",
+      detail: "290 images are photometric transforms of 29 lesions (median similarity 0.9985) — no GAN/diffusion, no FID, no clinician review.",
+    },
+    {
+      severity: "Medium",
+      title: "Multi-seed variability",
+      detail: "Primary is the 5-seed (42-46) average: Dark AUROC 0.575±0.145 -> 0.604±0.152, delta +0.028 [-0.001, 0.058] NS; gap unchanged. Seed-42 is one draw from a high-variance distribution (0.547 -> 0.481, delta -0.066, p=0.962), not the headline.",
     },
     {
       severity: "Medium",
       title: "Threshold comparability",
-      detail: "Youden-J is re-derived per stage, so sensitivity thresholds differ and per-stage thresholds are not comparable; per-group AUROC is the primary metric and this is a negative result.",
-    },
-    {
-      severity: "Medium",
-      title: "Single-draw seed 42",
-      detail: "Primary is a 5-seed (42–46) average; seed 42 is one draw (delta +0.028 [-0.001, 0.057] NS, gap -0.081→-0.083 unchanged).",
+      detail: "Youden J is re-derived per stage, so sensitivity thresholds differ and per-stage thresholds are not comparable; per-group AUROC is the primary metric. Negative result.",
     },
   ],
 } as const;
 
 export const WP1_FINDINGS = [
-  { title: "Low-Power Test", detail: "Dark 42/10 mel · SD~0.15 · CI width ~0.40 · fragile — multi-seed required" },
-  { title: "No External Validation", detail: "DDI only 656 · no Fitzpatrick17k / HAM test / clinical" },
-  { title: "Composition Confound", detail: "29→290 + pos_weight 2.8529 ⇒ 392/291 · ~3.8× over-weight · balanced 0.550" },
-  { title: "Limited Diversity", detail: "290 = transforms of 29 lesions · median sim 0.9985 · no FID · no clinician · no diffusion" },
-  { title: "Multi-Seed Primary", detail: "+0.028 [-0.001, 0.057] NS · gap unchanged · seed-42 one draw" },
-  { title: "Threshold Note", detail: "Youden-J per stage differs · sensitivity not comparable · AUROC primary · negative result" },
+  { title: "Low-Power Test", detail: "Dark test subgroup has only 10 melanomas (n=42 images); per-seed SD ~0.15, CI width ~0.40. Single-split comparisons are fragile; multi-seed is primary." },
+  { title: "No External Validation", detail: "DDI only (n=656). No Fitzpatrick17k, no HAM10000 test fold, no clinical multi-centre cohort." },
+  { title: "Composition Confound", detail: "29->290 with static pos_weight 2.8529 shifts ratio 102/291->392/291 (~3.8x overweighting; balanced 0.7423). Arms: static 0.484 gap -0.222; recomputed 0.478 gap -0.222; symmetric (+101 dark benigns, w=1.0) 0.550 gap -0.141." },
+  { title: "Limited Diversity", detail: "290 photometric near-duplicates of 29 lesions (median similarity 0.9985). No GAN/diffusion, no FID, no clinician review." },
+  { title: "Multi-Seed Variability", detail: "Primary 5-seed (42-46): Dark AUROC 0.575±0.145 -> 0.604±0.152, delta +0.028 [-0.001, 0.058] NS; gap unchanged. Seed-42 is one high-variance draw, not the headline." },
+  { title: "Threshold Note", detail: "Youden J is re-derived per stage (not comparable). Per-group AUROC is the primary metric. Negative result." },
 ] as const;
 
 export const PROTOCOL = {
@@ -229,11 +244,11 @@ export const PROTOCOL = {
     { key: "Deterministic", value: "torch + numpy + python seeded, cudnn deterministic" },
     { key: "Splits CSV", value: "splits/seed42/{train,val,test}.csv published" },
     { key: "Hashes", value: "hashes/manifest_sha256.csv + pHash manifest" },
-    { key: "Metrics", value: "metrics_seed42.json with CIs" },
+    { key: "Metrics", value: "metrics JSON with per-seed CIs and arm results" },
     { key: "Env", value: "python 3.10, torch 2.2, GPU; deterministic seed-42 only" },
   ],
   whyItMatters:
-    "ISIC 2020 has ~2.1% near-duplicates across official splits (pHash). Without SHA256 check, you get +3-5% inflated AUC and think you solved fairness. We didn't. We fixed the evaluation first.",
+    "ISIC 2020 has ~2.1% near-duplicates across official splits (pHash). Without a SHA256 check, you can get inflated AUC and mistake it for fairness progress. We fixed the evaluation first; the negative result is the finding.",
 } as const;
 
 export const COMMUNITY = {
@@ -263,7 +278,7 @@ export const TEAM = {
     bio: [
       "I'm Shanmuka Gottimukkala, a Junior at Milton High School and founder of FairMed AI, a student-led research platform advancing fairness and open science in medical imaging.",
       "I started coding in 3rd grade after I used inspect element to put my name on my school website and realized systems aren't fixed — they're editable. Since then I've built full-stack MERN apps, a restaurant order tracker with live status, a desktop-style OS interface with draggable windows, an emotion-aware IoT desk assistant with Raspberry Pi and environmental sensors, an ultrasonic laser measurement tool, and a CNN satellite pollution classifier that won 2nd Place in Fulton County Student Technology Competition 2026.",
-      "My flagship work is FairMed AI: a research platform which works to advancing fairness and open science in medical imaging. I worked with Stanford's 656-image Diverse Dermatology Images dataset. I built a reproducible benchmark 393/131/132 with SHA-256 verification and zero leakage, and measured a -0.1313 baseline skin-tone gap in AUROC (light 0.7188 vs. dark 0.5875) that widens after training to -0.2094. Adding 290 synthetic dark-skin melanoma images generated from the 29 train-split dark melanomas did not close it (-0.2906, paired dark delta -0.0663, p=0.9620 NS). Simple photometric augmentation cannot close the gap, which is why I'm now building bias-aware generative methods.",
+      "My flagship work is FairMed AI, a research platform advancing fairness and open science in medical imaging. I worked with Stanford's 656-image Diverse Dermatology Images (DDI) dataset and built a reproducible 60/20/20 benchmark (393/131/132) with SHA-256 verification and zero leakage. In a pre-registered, multi-seed negative-result audit (EfficientNet-B0, HAM10000 pretrain), simple photometric augmentation from 29 training-split dark melanomas (290 images) did not close the skin-tone gap: primary 5-seed Dark AUROC 0.575±0.145 -> 0.604±0.152 (delta +0.028, NS), gap unchanged. The seed-42 draw (0.547 -> 0.481) is a high-variance case, not the headline. This is why I'm now exploring richer, bias-aware generative methods.",
       "I also publish for builders: I created and published an open-source NPM package OneLanggg with 360+ downloads, published 3D models like Doc Ock arms with inverse kinematics with 3.7k+ views and 1000+ downloads on Sketchfab, produced Blender VFX short films, and released a music album across Spotify and YouTube with 400+ streams.",
       "I founded Telugu AI/CS content on Telugu Wikipedia, writing Neural Networks, Deep Learning, and CNN articles from scratch for 100M+ speakers, now linked to 70+ global editions.",
       "I founded Welcome Programming to teach beginners CS with zero experience required, and serve as Secretary of Milton Coders, a nationally recognized Hack Club chapter of 30+ where I led workshops driving 50% growth.",
@@ -307,8 +322,8 @@ export const ABOUT = {
     { title: "Honest", description: "Report gap, not hide it" },
   ],
   timeline: [
-    { date: "Oct 12 2026", event: "Rev 2", detail: "5-seed primary (42-46), sliced balanced arms, Zenodo Concept DOI 10.5281/zenodo.21543769, 6 reviewer fixes, negative result" },
-    { date: "September 22 2026", event: "WP1 live", detail: "Update published September 22 2026" },
+    { date: "Dec 11 2026", event: "Under peer review", detail: "Submitted to Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479). Previously CMPB-D-26-08933 desk reject (Nov 2026). DOI 10.5281/zenodo.21543769." },
+    { date: "September 22 2026", event: "WP1 posted", detail: "Preprint/audit update posted (September 22, 2026)" },
     { date: "July 18 2026", event: "Leakage check", detail: "SHA256 manifest finalized, zero cross-split duplicates, metrics stable" },
     { date: "July 10 2026", event: "Synthetic dark mel.", detail: "290 dark-skin melanomas generated from 29 train-split dark melanomas, train-only, zero overlap with test" },
     { date: "June 28 2026", event: "Photometric fails", detail: "Simple augmentation does not close the skin-tone gap; next step is richer generative models (GANs/diffusion)" },
@@ -319,7 +334,7 @@ export const ABOUT = {
     "Code: Apache-2.0 · Paper: CC-BY-4.0 · Data: per-source (ISIC CC-BY-NC, Fitz CC-BY, DDI CC-BY)",
   contact: {
     github: "@FairMedAI",
-    zenodo: "fairmedai community",
+    zenodo: "https://doi.org/10.5281/zenodo.21543769",
     issues: "open GitHub issue for audit collaboration",
   },
 } as const;
@@ -378,7 +393,7 @@ export const AUDITS = {
       title: "DDI Audit",
       status: "live" as const,
       description:
-        "Diverse Dermatology Images (Daneshjou et al. 2022, Stanford). 656 biopsy-confirmed images, 0 leakage verified via SHA256, 60/20/20 stratified split. Core finding: the skin-tone gap widens from -0.1313 (baseline) to -0.2094 (fine-tuned); 290 synthetic dark-skin melanomas (from 29 train-split dark melanomas) do not close it (-0.2906, paired dark delta -0.0663, p=0.9620 NS).",
+        "Diverse Dermatology Images (Daneshjou et al. 2022, Stanford). 656 biopsy-confirmed images, 0 leakage verified via SHA256, 60/20/20 stratified split (393/131/132). Negative-result audit: primary 5-seed Dark AUROC 0.575±0.145 -> 0.604±0.152 (delta +0.028, NS), gap unchanged; 290 photometric transforms from 29 training-split dark melanomas do not close the gap.",
       tags: ["Dermatology", "656 images", "Zero leakage", "Seed 42"],
       href: "/audit/ddi",
     },
@@ -389,7 +404,7 @@ export const ARCHIVE = {
   heading: "Archive",
   subtitle:
     "Functional test datasets for every tool. Download, drop into the tool, verify it works.",
-  note: "Data sourced from DDI (Diverse Dermatology Images) under permissive license. No patient data.",
+  note: "Data sourced from DDI (Diverse Dermatology Images) under its data-use agreement. No patient data. Derived artifacts shared per agreement terms.",
   datasets: [
     {
       id: "dermatology-sample",

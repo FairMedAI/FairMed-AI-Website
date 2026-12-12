@@ -236,7 +236,7 @@ export default function MethodsPage() {
           across runs: any researcher with the same data and seed will produce
           identical partitions. The seed is logged in{" "}
           <code className="text-[13px] font-mono">ddi_split_seed42.json</code> and{" "}
-          <code className="text-[13px] font-mono">metrics_seed42.json</code>.
+          <code className="text-[13px] font-mono">metrics JSON</code> (per-seed CIs and arm results).
         </p>
 
         <div className="flex flex-wrap gap-3 text-[13px]">
@@ -358,84 +358,79 @@ export default function MethodsPage() {
         </pre>
 
         <h3 className="text-[14px] font-semibold mb-3">
-          Real DDI Result — + Synthetic Dark Melanoma (test n=132)
+          Real DDI Result — Negative-result methodology audit (multi-seed primary)
         </h3>
+        <p className="text-[13px] text-muted mb-4">
+          <strong>Not an AI improvement.</strong> Simple photometric augmentation from 29 dark melanomas
+          (290 images) does NOT close the skin-tone gap.
+        </p>
 
-        {/* Gap headline */}
+        {/* Primary result */}
         <div className="border border-theme rounded-lg p-5 mb-4">
+          <p className="text-[11px] font-mono tracking-widest uppercase mb-3 text-muted">Primary — 5 seeds (42–46)</p>
           <div className="grid grid-cols-2 gap-6 mb-4">
             <div className="text-center">
-              <p className="text-[32px] font-semibold">0.77</p>
-              <p className="text-[12px] font-mono text-muted">Light AUROC</p>
-              <p className="text-[11px] font-mono text-muted">exact: 0.7719</p>
+              <p className="text-[28px] font-semibold">0.575</p>
+              <p className="text-[12px] font-mono text-muted">Dark AUROC baseline</p>
+              <p className="text-[11px] font-mono text-muted">± 0.145</p>
             </div>
             <div className="text-center">
-              <p className="text-[32px] font-semibold">0.48</p>
-              <p className="text-[12px] font-mono text-muted">Dark AUROC</p>
-              <p className="text-[11px] font-mono text-muted">exact: 0.4813</p>
+              <p className="text-[28px] font-semibold">0.604</p>
+              <p className="text-[12px] font-mono text-muted">Dark AUROC + augmentation</p>
+              <p className="text-[11px] font-mono text-muted">± 0.152</p>
             </div>
           </div>
           <div className="text-center border-t border-theme pt-4">
-            <p className="text-[14px] text-muted mb-1">Fairness Gap (Light − Dark)</p>
-            <p className="text-[28px] font-semibold text-red-600 dark:text-red-400">
-              -0.29
-            </p>
-            <p className="text-[12px] font-mono text-muted">
-              exact: -0.2906 · model performs far worse on dark skin
-            </p>
+            <p className="text-[14px] text-muted mb-1">Paired Dark AUROC delta (primary)</p>
+            <p className="text-[24px] font-semibold">+0.028 <span className="text-[13px] font-normal text-muted">[-0.001, 0.058] NS</span></p>
+            <p className="text-[12px] font-mono text-muted mt-1">Light–Dark gap unchanged. No clear effect.</p>
           </div>
         </div>
 
-        <p className="text-[13px] text-muted mb-4">
-          Paired Dark AUROC delta (synthetic vs fine-tuned): -0.0663, 95% CI
-          [-0.1508, 0.0080], p = 0.9620 NS
-        </p>
+        <div className="border border-theme rounded-lg p-4 mb-4">
+          <p className="text-[11px] font-mono tracking-widest uppercase mb-2 text-muted">Seed-42 reference (one draw — not headline)</p>
+          <p className="text-[13px] leading-[1.7] text-muted">
+            Dark AUROC 0.547 → 0.481, delta −0.066, p=0.962. One draw from a high-variance distribution
+            (Dark test n=10 melanomas, SD ~0.15).
+          </p>
+        </div>
 
-        <h3 className="text-[14px] font-semibold mb-3">Full Stage Comparison</h3>
+        <h3 className="text-[14px] font-semibold mb-3">Composition / weighting arms (2x2, seed-42)</h3>
         <table
           className="w-full text-[13px] font-mono mb-4"
           style={{ borderCollapse: "collapse" }}
         >
           <thead>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <th className="text-left py-2 font-normal text-muted">Stage</th>
-              <th className="text-left py-2 font-normal text-muted">Light</th>
-              <th className="text-left py-2 font-normal text-muted">Dark</th>
-              <th className="text-left py-2 font-normal text-muted">Gap</th>
+              <th className="text-left py-2 font-normal text-muted">Arm</th>
+              <th className="text-left py-2 font-normal text-muted">pos_weight</th>
+              <th className="text-left py-2 font-normal text-muted">Dark AUROC</th>
+              <th className="text-left py-2 font-normal text-muted">Gap (L−D)</th>
             </tr>
           </thead>
           <tbody>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">Baseline</td>
-              <td className="py-2">0.7188</td>
-              <td className="py-2">0.5875</td>
-              <td className="py-2">-0.1313</td>
+              <td className="py-2">Static</td>
+              <td className="py-2">2.8529</td>
+              <td className="py-2">0.484</td>
+              <td className="py-2">-0.222</td>
             </tr>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">Fine-tuned</td>
-              <td className="py-2">0.7563</td>
-              <td className="py-2">0.5469</td>
-              <td className="py-2 text-red-600 dark:text-red-400 font-medium">
-                -0.2094
-              </td>
+              <td className="py-2">Recomputed</td>
+              <td className="py-2">0.7423</td>
+              <td className="py-2">0.478</td>
+              <td className="py-2">-0.222</td>
             </tr>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">+ Synthetic dark mel.</td>
-              <td className="py-2">0.7719</td>
-              <td className="py-2">0.4813</td>
-              <td className="py-2 text-red-600 dark:text-red-400 font-medium">
-                -0.2906
-              </td>
+              <td className="py-2">Symmetric (+101 dark benigns)</td>
+              <td className="py-2">1.0</td>
+              <td className="py-2">0.550</td>
+              <td className="py-2">-0.141</td>
             </tr>
           </tbody>
         </table>
-
-        <p className="text-[14px] text-muted mb-4">
-          Across stages, light AUROC rises 0.7188 → 0.7563 → 0.7719 while dark AUROC
-          falls 0.5875 → 0.5469 → 0.4813. Fine-tuning amplifies the imbalance rather
-          than closing it, and adding 290 synthetic dark-skin melanomas (generated
-          exclusively from the 29 train-split dark melanomas, zero overlap verified
-          via SHA256) does not close the gap.
+        <p className="text-[12px] text-muted leading-[1.7] mb-4">
+          Composition/weighting confound (29→290 with static weight shifts ratio 102/291→392/291, ~3.8x overweighting), not an augmentation effect.
         </p>
 
         <div
@@ -445,9 +440,9 @@ export default function MethodsPage() {
           <span className="block font-medium mb-1" style={{ color: "#f59e0b" }}>
             Caveat
           </span>
-          Baseline checkpoint is partial (best validation epoch 5); a full 15-epoch
-          run is pending. Bootstrap CIs are wide — results are directional, not
-          definitive.
+          DDI-only (n=656), no external validation. Dark test subgroup has only 10 melanomas
+          (per-seed SD ~0.15); multi-seed evaluation is primary. Results are directional and
+          dominated by variability. Negative result — no improvement claim.
         </div>
 
         <h3 className="text-[14px] font-semibold mb-2">Input Format</h3>
@@ -542,8 +537,8 @@ export default function MethodsPage() {
             Zenodo DOI
           </span>
           <span className="text-[14px] text-muted">
-            Revised Oct 12 2026 - Rev 2. Archived on Zenodo with citable DOI {" "}
-            {SITE.doiUrl}.
+            Under peer review at Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479) — Dec 11, 2026.
+            Previously CMPB-D-26-08933 (desk reject, Nov 2026). DOI 10.5281/zenodo.21543769 (concept, always latest).
           </span>
         </div>
       </section>
@@ -572,8 +567,7 @@ export default function MethodsPage() {
 
         <h3 className="text-[14px] font-semibold mb-2">FairDerm-Audit</h3>
         <p className="text-[14px] leading-[1.8] mb-3 text-muted">
-          FairMed AI. (2026). FairDerm-Audit: Leakage-aware evaluation of
-          synthetic augmentation for skin-tone fairness. Zenodo.{" "}
+          Gottimukkala, S., &amp; Gandhi, V. C. (2026). <em>FairDerm: Evaluating the limits of photometric augmentation for skin-tone fairness in melanoma detection</em>. Under peer review at Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479). Zenodo.{" "}
           <a
             href={SITE.doiUrl}
             target="_blank"
@@ -590,7 +584,7 @@ export default function MethodsPage() {
             label="Copy DDI citation"
           />
           <CopyButton
-            text={`FairMed AI. (2026). FairDerm-Audit: Leakage-aware evaluation of synthetic augmentation for skin-tone fairness. Zenodo. ${SITE.doiUrl}`}
+            text={`Gottimukkala, S., & Gandhi, V. C. (2026). FairDerm: Evaluating the limits of photometric augmentation for skin-tone fairness in melanoma detection. Under peer review at Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479). Zenodo. ${SITE.doiUrl}`}
             label="Copy FairDerm citation"
           />
         </div>
@@ -612,7 +606,7 @@ export default function MethodsPage() {
 
       {/* Footer */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 text-[12px] font-mono text-muted">
-        <span>Last audited: Oct 12 2026 · Rev 2 | Scanner v1</span>
+        <span>Last updated: Dec 11, 2026 · IBMED-S-26-01479 (under peer review) | Scanner v1</span>
         <span className="flex items-center gap-2">
           <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" className="link-accent">
             Source code

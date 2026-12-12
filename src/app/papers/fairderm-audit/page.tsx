@@ -15,69 +15,137 @@ export default function WP1DetailPage() {
         <ArrowLeft size={14} /> All papers
       </Link>
 
-      <div className="inline-flex items-center gap-2 mb-3">
+      <div className="inline-flex items-center gap-2 mb-3 flex-wrap">
+        <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-amber-600 dark:text-amber-400 bg-amber-600/10">
+          Under Peer Review
+        </span>
         <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-green-600 dark:text-green-400 bg-green-600/10">
           {WP1_BADGE.label}
         </span>
-        <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-amber-600 dark:text-amber-400 bg-amber-600/10">
-          Rev 2 - Oct 12 2026 - 5-Seed Primary - DOI {SITE.doi}
-        </span>
       </div>
-      <p className="text-[12px] text-muted mb-6">
+      <p className="text-[12px] text-muted mb-4">
         {WP1_BADGE.note}
       </p>
 
-      <div className="flex items-center gap-3 mb-4 text-[12px] font-mono text-muted">
+      <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "var(--fg)" }}>
+        <strong>Negative-result methodology audit (not an AI improvement).</strong> Simple photometric
+        augmentation from 29 dark melanomas (290 images) does NOT close the skin-tone gap.
+      </p>
+
+      <div className="flex flex-wrap items-center gap-3 mb-4 text-[12px] font-mono text-muted">
         <span>WP1</span>
         <span>·</span>
-        <span>Rev 2 · Oct 12 2026</span>
-        <span>·</span>
-        <a href={SITE.doiUrl} target="_blank" rel="noopener noreferrer" className="link-accent">
-          DOI {SITE.doi}
-        </a>
+        <span className="text-amber-700 dark:text-amber-400 font-medium">Under peer review</span>
       </div>
+      <p className="text-[12px] font-mono text-muted mb-2">
+        Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479) — submitted Dec 11, 2026
+      </p>
+      <p className="text-[12px] font-mono text-muted mb-6">
+        Previously desk-rejected by Computers in Biology and Medicine (CMPB-D-26-08933, Nov 2026) · DOI{" "}
+        <a href="https://doi.org/10.5281/zenodo.21543769" target="_blank" rel="noopener noreferrer" className="link-accent">
+          10.5281/zenodo.21543769
+        </a>
+      </p>
 
       <h1 className="text-[24px] md:text-[30px] font-semibold leading-snug mb-8">
-        {WP1_DETAIL.abstract.split(".")[0]}.
+        FairDerm: Evaluating the Limits of Photometric Augmentation for Skin-Tone Fairness in Melanoma Detection
       </h1>
 
-      {/* Update */}
+      {/* Status / Result */}
       <section className="mb-10">
         <div
           className="border rounded-lg p-5"
           style={{ borderColor: "rgba(245, 158, 11, 0.5)" }}
         >
-          <div className="flex items-center gap-3 mb-3">
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
             <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-amber-600 dark:text-amber-400 bg-amber-600/10">
-              Update · Rev 2 · Oct 12 2026
+              Status · Under Peer Review
             </span>
-            <span className="text-[12px] font-mono text-muted">Clean, leakage-free run</span>
+            <span className="text-[12px] font-mono text-muted">IBMED-S-26-01479 · Dec 11, 2026</span>
           </div>
-          <p className="text-[14px] leading-[1.8] mb-4">
-            FairDerm investigates skin-tone bias in melanoma detection and whether
-            synthetic augmentation can close the gap. This update reflects our
-            clean, leakage-free run.
+          <p className="text-[14px] leading-[1.8] mb-3">
+            <strong>Negative-result methodology audit (not an AI improvement).</strong> Simple
+            photometric augmentation from 29 dark melanomas (290 images) does NOT close the
+            skin-tone gap.
           </p>
-          <p className="text-[14px] leading-[1.8] mb-4">
-            <strong>Leakage-proof pipeline.</strong> All 290 synthetic dark-skin
-            melanoma images were generated exclusively from the 29 training-split
-            dark melanomas. Byte-level SHA256 verification confirms zero overlap
-            with the 132 test images.
+          <p className="text-[13px] leading-[1.8] mb-3 text-muted">
+            Previously CMPB-D-26-08933, desk reject (Nov 2026). Leakage-audited: 290 synthetic
+            images were generated exclusively from the 29 training-split dark melanomas; per-image
+            SHA256 and perceptual provenance confirm zero overlap with the 132 test images.
           </p>
-          <p className="text-[14px] leading-[1.8] mb-4">
-            <strong>Results</strong> (DDI test, n=132; 42 Light / 48 Medium / 42
-            Dark, 10 melanomas per reported subgroup). The baseline achieves Light
-            AUROC 0.7188 vs. Dark AUROC 0.5875 (gap −0.1313). Fine-tuning changes
-            these to 0.7563 vs. 0.5469 (gap −0.2094). Adding synthetic dark
-            melanomas changes them to 0.7719 vs. 0.4813 (gap −0.2906); the paired
-            Dark AUROC delta is −0.0663 (95% CI [−0.1508, 0.0080], p = 0.9620).
-          </p>
-          <p className="text-[14px] leading-[1.8] mb-0">
-            <strong>Takeaway.</strong> Simple photometric augmentation cannot
-            meaningfully close the skin-tone gap. The next step is richer
-            generative models, such as GANs or diffusion models.
+          <p className="text-[13px] leading-[1.8] mb-0 text-muted">
+            DDI-only (n=656), no external validation. Results are dominated by seed-to-seed and
+            training-seed variability.
           </p>
         </div>
+      </section>
+
+      {/* Results */}
+      <section className="mb-10">
+        <h2 className="text-[12px] font-mono tracking-widest uppercase mb-4 text-muted">
+          Results (multi-seed primary)
+        </h2>
+        <div className="border border-theme rounded-lg p-5 mb-4">
+          <p className="text-[11px] font-mono tracking-widest uppercase mb-3 text-muted">Primary — 5 seeds (42–46)</p>
+          <div className="grid grid-cols-2 gap-6 mb-4">
+            <div className="text-center">
+              <p className="text-[24px] font-semibold">0.575 ± 0.145</p>
+              <p className="text-[12px] font-mono text-muted">Dark AUROC (baseline)</p>
+            </div>
+            <div className="text-center">
+              <p className="text-[24px] font-semibold">0.604 ± 0.152</p>
+              <p className="text-[12px] font-mono text-muted">Dark AUROC (+ augmentation)</p>
+            </div>
+          </div>
+          <div className="text-center border-t border-theme pt-4">
+            <p className="text-[14px] text-muted mb-1">Paired Dark AUROC delta (primary)</p>
+            <p className="text-[22px] font-semibold">+0.028 <span className="text-[14px] font-normal text-muted">[-0.001, 0.058] NS</span></p>
+            <p className="text-[12px] font-mono text-muted mt-1">Light–Dark gap unchanged. No clear effect.</p>
+          </div>
+        </div>
+
+        <div className="border border-theme rounded-lg p-4 mb-4">
+          <p className="text-[11px] font-mono tracking-widest uppercase mb-2 text-muted">Seed-42 reference (one draw — not headline)</p>
+          <p className="text-[14px] leading-[1.8]">
+            Dark AUROC 0.547 → 0.481, delta −0.066, p=0.962. One draw from a high-variance
+            distribution (Dark test n=10 melanomas, SD ~0.15); do not present as the headline result.
+          </p>
+        </div>
+
+        <h3 className="text-[13px] font-semibold mb-3">Composition / weighting arms (2x2, seed-42)</h3>
+        <table className="w-full text-[13px] font-mono mb-2" style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
+              <th className="text-left py-2 font-normal text-muted">Arm</th>
+              <th className="text-left py-2 font-normal text-muted">pos_weight</th>
+              <th className="text-left py-2 font-normal text-muted">Dark AUROC</th>
+              <th className="text-left py-2 font-normal text-muted">Gap (L−D)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
+              <td className="py-2">Static</td>
+              <td className="py-2">2.8529</td>
+              <td className="py-2">0.484</td>
+              <td className="py-2">-0.222</td>
+            </tr>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
+              <td className="py-2">Recomputed</td>
+              <td className="py-2">0.7423</td>
+              <td className="py-2">0.478</td>
+              <td className="py-2">-0.222</td>
+            </tr>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
+              <td className="py-2">Symmetric (+101 dark benigns)</td>
+              <td className="py-2">1.0</td>
+              <td className="py-2">0.550</td>
+              <td className="py-2">-0.141</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="text-[12px] text-muted leading-[1.7]">
+          Shows a composition/weighting confound (29→290 with static weight shifts ratio 102/291→392/291, ~3.8x overweighting; balanced 0.7423), not an augmentation effect.
+        </p>
       </section>
 
       {/* Key Findings */}
@@ -107,9 +175,9 @@ export default function WP1DetailPage() {
           <span className="block font-medium mb-1" style={{ color: "#f59e0b" }}>
             Caveat
           </span>
-          The baseline checkpoint is partial (best validation epoch 5); a full
-          15-epoch run is pending. Bootstrap CIs are wide — results are
-          directional, not definitive.
+          DDI-only (n=656), no external validation. Dark test subgroup has only 10 melanomas
+          (per-seed SD ~0.15), so single-split comparisons are fragile; multi-seed results are primary.
+          Results are directional and dominated by variability. Negative result — no improvement claim.
         </div>
       </section>
 
@@ -214,7 +282,7 @@ export default function WP1DetailPage() {
       {/* Metrics */}
       <section className="mb-8">
         <h2 className="text-[12px] font-mono tracking-widest uppercase mb-3 text-muted">
-          metrics_seed42.json
+          metrics (primary + seed-42 reference)
         </h2>
         <pre className="text-[11px] font-mono leading-relaxed whitespace-pre-wrap p-4 rounded-lg mb-3 text-muted" style={{ backgroundColor: "color-mix(in srgb, var(--fg) 3%, transparent)" }}>
           {JSON.stringify(METRICS_JSON, null, 2)}
@@ -229,25 +297,25 @@ export default function WP1DetailPage() {
         </h2>
         <div className="space-y-3 text-[14px]">
           <a
-            href={SITE.doiUrl}
+            href="/FairDerm.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-theme font-medium link-accent hover:underline"
           >
-            Download Paper Rev 2 - Zenodo Concept DOI {SITE.doi} <ArrowUpRight size={13} />
+            Paper (29 pp, IBMED-S-26-01479) <ArrowUpRight size={13} />
           </a>
           <br />
           <a
-            href="https://raw.githubusercontent.com/FairMedAI/fairderm-audit/main/FAIRDERM_fixed.pdf"
+            href="https://doi.org/10.5281/zenodo.21543769"
             target="_blank"
             rel="noopener noreferrer"
             className="link-accent inline-flex items-center gap-1 hover:underline"
           >
-            GitHub PDF - 22 pp <ArrowUpRight size={13} />
+            DOI (concept, always latest): 10.5281/zenodo.21543769 <ArrowUpRight size={13} />
           </a>
           <br />
-          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1 hover:underline">
-            Code + splits + hashes <ArrowUpRight size={13} />
+          <a href="https://github.com/FairMedAI/fairderm-audit" target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1 hover:underline">
+            Code + splits + hashes (GitHub) <ArrowUpRight size={13} />
           </a>
         </div>
       </section>

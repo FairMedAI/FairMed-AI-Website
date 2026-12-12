@@ -48,8 +48,8 @@ export default function DDIAuditPage() {
         <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-green-600 dark:text-green-400 bg-green-600/10">
           0 leakage
         </span>
-        <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-green-600 dark:text-green-400 bg-green-600/10">
-          Last: Oct 12 2026 · Rev 2
+        <span className="text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded text-amber-600 dark:text-amber-400 bg-amber-600/10">
+          Under Peer Review · IBMED-S-26-01479 · Dec 11, 2026
         </span>
       </div>
 
@@ -188,67 +188,64 @@ export default function DDIAuditPage() {
           Fairness Gap
         </h2>
 
-        <h3 className="text-[14px] font-semibold mb-3">Core Result</h3>
+        <h3 className="text-[14px] font-semibold mb-3">Primary Result (5 seeds, 42–46)</h3>
+        <p className="text-[13px] text-muted mb-4">
+          <strong>Negative-result methodology audit (not an AI improvement).</strong> Simple photometric
+          augmentation from 29 dark melanomas (290 images) does NOT close the skin-tone gap.
+        </p>
 
-        <table
-          className="w-full text-[13px] font-mono mb-4"
-          style={{ borderCollapse: "collapse" }}
-        >
+        <table className="w-full text-[13px] font-mono mb-4" style={{ borderCollapse: "collapse" }}>
           <thead>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <th className="text-left py-2 font-normal text-muted">Model</th>
-              <th className="text-left py-2 font-normal text-muted">Light AUROC</th>
+              <th className="text-left py-2 font-normal text-muted">Result</th>
               <th className="text-left py-2 font-normal text-muted">Dark AUROC</th>
-              <th className="text-left py-2 font-normal text-muted">Gap</th>
+              <th className="text-left py-2 font-normal text-muted">Delta</th>
+              <th className="text-left py-2 font-normal text-muted">Gap (L−D)</th>
             </tr>
           </thead>
           <tbody>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">Baseline</td>
-              <td className="py-2">0.7188</td>
-              <td className="py-2">0.5875</td>
-              <td className="py-2 font-medium">-0.1313</td>
+              <td className="py-2">Primary baseline (5 seeds)</td>
+              <td className="py-2">0.575 ± 0.145</td>
+              <td className="py-2">--</td>
+              <td className="py-2 font-medium">unchanged</td>
             </tr>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">Fine-tuned</td>
-              <td className="py-2">0.7563</td>
-              <td className="py-2">0.5469</td>
-              <td className="py-2 text-red-600 dark:text-red-400 font-medium">-0.2094</td>
+              <td className="py-2">Primary + augmentation (5 seeds)</td>
+              <td className="py-2">0.604 ± 0.152</td>
+              <td className="py-2">+0.028 [-0.001, 0.058] NS</td>
+              <td className="py-2 font-medium">unchanged</td>
             </tr>
             <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
-              <td className="py-2">+ Synthetic dark mel.</td>
-              <td className="py-2">0.7719</td>
-              <td className="py-2">0.4813</td>
-              <td className="py-2 text-red-600 dark:text-red-400 font-medium">-0.2906</td>
+              <td className="py-2">Seed-42 reference (one draw)</td>
+              <td className="py-2">0.547 → 0.481</td>
+              <td className="py-2 text-muted">-0.066 (p=0.962)</td>
+              <td className="py-2 text-muted">not headline</td>
             </tr>
           </tbody>
         </table>
-
         <p className="text-[13px] text-muted mb-4">
-          Paired Dark AUROC delta (synthetic vs fine-tuned): -0.0663, 95% CI
-          [-0.1508, 0.0080], p = 0.9620
+          Seed-42 is one draw from a high-variance distribution (Dark test n=10 melanomas, SD ~0.15), not the headline.
         </p>
 
-        {/* Gap headline */}
-        <div className="border border-theme rounded-lg p-5 mb-4">
-          <div className="text-center">
-            <p className="text-[14px] text-muted mb-1">
-              Synthetic-stage Fairness Gap (Light − Dark)
-            </p>
-            <p className="text-[28px] font-semibold text-red-600 dark:text-red-400">
-              -0.29
-            </p>
-            <p className="text-[12px] font-mono text-muted">
-              exact: -0.2906 · gap persists after fine-tuning and synthetic augmentation — dark skin performance drops
-            </p>
-          </div>
-        </div>
-
-        <p className="text-[14px] text-muted">
-          Across stages, light AUROC rises 0.7188 → 0.7563 → 0.7719 while dark AUROC
-          falls 0.5875 → 0.5469 → 0.4813. Fine-tuning amplifies the imbalance rather
-          than closing it, and adding 290 synthetic dark-skin melanomas does not
-          close the gap (paired dark AUROC delta -0.0663, p=0.9620 NS).
+        <h3 className="text-[14px] font-semibold mb-3">Composition / weighting arms (2x2)</h3>
+        <table className="w-full text-[13px] font-mono mb-4" style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}>
+              <th className="text-left py-2 font-normal text-muted">Arm</th>
+              <th className="text-left py-2 font-normal text-muted">pos_weight</th>
+              <th className="text-left py-2 font-normal text-muted">Dark AUROC</th>
+              <th className="text-left py-2 font-normal text-muted">Gap (L−D)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}><td className="py-2">Static</td><td className="py-2">2.8529</td><td className="py-2">0.484</td><td className="py-2">-0.222</td></tr>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}><td className="py-2">Recomputed</td><td className="py-2">0.7423</td><td className="py-2">0.478</td><td className="py-2">-0.222</td></tr>
+            <tr className="border-theme" style={{ borderBottom: "1px solid" }}><td className="py-2">Symmetric (+101 dark benigns)</td><td className="py-2">1.0</td><td className="py-2">0.550</td><td className="py-2">-0.141</td></tr>
+          </tbody>
+        </table>
+        <p className="text-[13px] text-muted">
+          Composition/weighting confound, not an augmentation effect.
         </p>
       </section>
 
@@ -266,9 +263,9 @@ export default function DDIAuditPage() {
 
         <p className="text-[14px] leading-[1.8] text-muted mb-4">
           All 290 synthetic dark-skin melanoma images were generated exclusively
-          from the 29 training-split dark melanomas. Train-only, never val/test.
-          Byte-level SHA256 verification confirms zero overlap with the 132 test
-          images.
+          from the 29 training-split dark melanomas (train-only, never val/test).
+          Per-image SHA256 and perceptual provenance confirm zero overlap with the 132 test
+          images. Median similarity 0.9985 (near-duplicates); no GAN/diffusion, no FID, no clinician review.
         </p>
 
         <div className="grid grid-cols-3 gap-4 text-center">
@@ -288,8 +285,8 @@ export default function DDIAuditPage() {
 
         <p className="text-[14px] text-muted mt-4">
           Takeaway: simple photometric augmentation cannot meaningfully close the
-          skin-tone gap. The next step is richer generative models, such as GANs or
-          diffusion models.
+          skin-tone gap (negative result). The next step is richer generative models,
+          evaluated under the same leakage-audited, multi-seed protocol.
         </p>
       </section>
 
@@ -362,9 +359,9 @@ export default function DDIAuditPage() {
           <span className="block font-medium mb-1" style={{ color: "#f59e0b" }}>
             Caveat
           </span>
-          The baseline checkpoint is partial (best validation epoch 5); a full
-          15-epoch run is pending. Bootstrap CIs are wide — results are directional,
-          not definitive.
+          DDI-only (n=656), no external validation. Dark test subgroup has only 10 melanomas
+          (per-seed SD ~0.15); multi-seed evaluation is primary. Results are directional and
+          dominated by variability. Negative result — no improvement claim.
         </div>
       </section>
 
@@ -375,7 +372,7 @@ export default function DDIAuditPage() {
         </h2>
         <p className="text-[15px] leading-[1.8]">
           Not clinical. Checks file hashes only. Small subgroup sizes (10 melanomas
-          per reported subgroup) and a partial baseline checkpoint mean results are
+          per reported Dark subgroup) and high seed-to-seed variability mean results are
           directional, not definitive.
         </p>
       </section>
@@ -384,7 +381,7 @@ export default function DDIAuditPage() {
 
       {/* ── 10. Footer ───────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-[12px] font-mono text-muted">
-        <span>Audited with FairMed Scanner v1 · 656 images · Oct 12 2026 · Rev 2 · DOI {SITE.doi}</span>
+        <span>Audited with FairMed Scanner v1 · 656 images · Dec 11, 2026 · IBMED-S-26-01479 (under peer review) · DOI 10.5281/zenodo.21543769</span>
       </div>
 
       <div className="mt-6">

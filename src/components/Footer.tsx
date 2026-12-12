@@ -18,13 +18,12 @@ export function Footer() {
           </div>
         </div>
         <p className="text-[11px] font-mono text-muted text-center mt-4 opacity-60">
-          Last updated Oct 12 2026 - Rev 2 - DOI {SITE.doi} - Apache-2.0 -{" "}
-          <a
-            href="https://github.com/FairMedAI/fairderm-audit"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:opacity-70 transition-opacity"
-          >
+          Under peer review at Intelligence-Based Medicine (Elsevier), IBMED-S-26-01479 · Dec 11, 2026 · Previously desk-rejected by Computers in Biology and Medicine (CMPB-D-26-08933, Nov 2026) · DOI{" "}
+          <a href="https://doi.org/10.5281/zenodo.21543769" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">
+            10.5281/zenodo.21543769
+          </a>
+          {" "}· Apache-2.0 ·{" "}
+          <a href="https://github.com/FairMedAI/fairderm-audit" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">
             GitHub FairMedAI/fairderm-audit
           </a>
         </p>
