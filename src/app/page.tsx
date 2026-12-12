@@ -53,7 +53,7 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px]">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px]">
         <a href="/FairDerm.pdf" target="_blank" rel="noopener noreferrer" className="link-accent font-medium inline-flex items-center gap-1">
           Paper (29 pp) <ArrowUpRight size={13} />
         </a>
@@ -61,9 +61,14 @@ export default function HomePage() {
           href="https://doi.org/10.5281/zenodo.21543769"
           target="_blank"
           rel="noopener noreferrer"
-          className="link-accent inline-flex items-center gap-1"
+          className="inline-flex items-center gap-2"
+          aria-label="DOI 10.5281/zenodo.21543769"
         >
-          DOI 10.5281/zenodo.21543769 <ArrowUpRight size={13} />
+          <img
+            src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21543769-blue"
+            alt="DOI: 10.5281/zenodo.21543769"
+            className="h-[20px] w-auto"
+          />
         </a>
         <a
           href="https://github.com/FairMedAI/fairderm-audit"

@@ -40,12 +40,24 @@ export default function WP1DetailPage() {
       <p className="text-[12px] font-mono text-muted mb-2">
         Intelligence-Based Medicine, Elsevier (IBMED-S-26-01479) — submitted Dec 11, 2026
       </p>
-      <p className="text-[12px] font-mono text-muted mb-6">
-        Previously desk-rejected by Computers in Biology and Medicine (CMPB-D-26-08933, Nov 2026) · DOI{" "}
-        <a href="https://doi.org/10.5281/zenodo.21543769" target="_blank" rel="noopener noreferrer" className="link-accent">
-          10.5281/zenodo.21543769
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <p className="text-[12px] font-mono text-muted">
+          Previously desk-rejected by Computers in Biology and Medicine (CMPB-D-26-08933, Nov 2026)
+        </p>
+        <a
+          href="https://doi.org/10.5281/zenodo.21543769"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center"
+          aria-label="DOI 10.5281/zenodo.21543769"
+        >
+          <img
+            src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21543769-blue"
+            alt="DOI: 10.5281/zenodo.21543769"
+            className="h-[20px] w-auto"
+          />
         </a>
-      </p>
+      </div>
 
       <h1 className="text-[24px] md:text-[30px] font-semibold leading-snug mb-8">
         FairDerm: Evaluating the Limits of Photometric Augmentation for Skin-Tone Fairness in Melanoma Detection
